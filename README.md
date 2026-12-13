@@ -26,6 +26,10 @@ Las versiones exactas de las dependencias están en `package.json` y `package-lo
 
 La aplicación incluye clientes, tarjetas, activación presencial, redirecciones y reportes con CSV. Los QR se generan e imprimen manualmente con el enlace directo del negocio, fuera del software. No incluye escritura NFC desde el navegador, lectura del UID físico, cámara, cobros, suscripciones ni seguimiento de visitantes.
 
+## Landing pública
+
+La ruta `/` muestra la landing comercial de NexTap (qué es, cómo funciona, productos, planes y contacto). El panel sigue en `/admin`. Los textos, precios y planes están en `src/lib/landing.ts`; los estilos, en `src/app/landing.css` bajo la clase `.lp`. El WhatsApp e Instagram de contacto están en `CONTACT`, en el mismo archivo.
+
 ## Inicio local
 
 Requisitos: Node.js 22 y npm. El uso de Supabase alojado no requiere Docker.
