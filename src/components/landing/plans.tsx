@@ -9,6 +9,7 @@ import {
   whatsappLink,
   type Plan,
 } from "@/lib/landing";
+import { WhatsAppIcon } from "@/components/landing/visuals";
 
 const TABS = [
   ...PLAN_GROUPS.map((g) => ({ id: g.id, label: g.label })),
@@ -47,6 +48,7 @@ function PlanCard({ plan }: { plan: Plan }) {
         target="_blank"
         rel="noopener noreferrer"
       >
+        <WhatsAppIcon size={18} />
         Lo quiero
       </a>
     </article>
@@ -146,6 +148,7 @@ export function Plans() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
+                <WhatsAppIcon size={18} />
                 Cotizar por volumen
               </a>
             </div>

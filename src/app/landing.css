@@ -1184,6 +1184,28 @@
   color: var(--lp-primary);
 }
 
+.lp-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lp .lp-social {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--lp-soft);
+  color: var(--lp-navy);
+}
+.lp .lp-social:hover {
+  background: var(--lp-primary);
+  color: #fff;
+}
+.lp-footer-links > a:last-child {
+  margin-left: 8px;
+}
+
 /* Botón flotante en móvil */
 .lp-float {
   display: none;

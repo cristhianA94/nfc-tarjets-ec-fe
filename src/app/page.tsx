@@ -5,7 +5,9 @@ import { Plans } from "@/components/landing/plans";
 import {
   FakeQr,
   HeroVisual,
+  InstagramIcon,
   NfcWaves,
+  WhatsAppIcon,
   Stars,
 } from "@/components/landing/visuals";
 import {
@@ -45,8 +47,7 @@ type GlyphName =
   | "sparkle"
   | "gift"
   | "card"
-  | "qr"
-  | "chat";
+  | "qr";
 
 function Glyph({ name }: { name: GlyphName }) {
   const paths: Record<GlyphName, React.ReactNode> = {
@@ -97,9 +98,6 @@ function Glyph({ name }: { name: GlyphName }) {
         <rect x="3" y="14" width="7" height="7" rx="1" />
         <path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M17 20h4v-3" />
       </>
-    ),
-    chat: (
-      <path d="M4 5h16v11H9l-5 4V5Z" />
     ),
   };
   return (
@@ -263,6 +261,7 @@ export default function LandingPage() {
               target="_blank"
               rel="noopener noreferrer"
             >
+              <WhatsAppIcon size={18} />
               Cotizar
             </a>
           </div>
@@ -302,6 +301,7 @@ export default function LandingPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
+                  <WhatsAppIcon />
                   Escríbenos por WhatsApp
                 </a>
               </div>
@@ -553,7 +553,7 @@ export default function LandingPage() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Glyph name="chat" />
+                <WhatsAppIcon />
                 Escribir por WhatsApp
               </a>
               <a
@@ -562,6 +562,7 @@ export default function LandingPage() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
+                <InstagramIcon />
                 @{CONTACT.instagram}
               </a>
             </div>
@@ -576,7 +577,27 @@ export default function LandingPage() {
             © {new Date().getFullYear()} NexTap · Ecuador. Google es una marca
             registrada de Google LLC. NexTap no está afiliado a Google.
           </p>
-          <Link href="/admin/login">Acceso administradores</Link>
+          <div className="lp-footer-links">
+            <a
+              className="lp-social"
+              href={GENERAL_WA}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp de NexTap"
+            >
+              <WhatsAppIcon />
+            </a>
+            <a
+              className="lp-social"
+              href={instagramLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram de NexTap"
+            >
+              <InstagramIcon />
+            </a>
+            <Link href="/admin/login">Acceso administradores</Link>
+          </div>
         </div>
       </footer>
 
@@ -586,7 +607,7 @@ export default function LandingPage() {
         target="_blank"
         rel="noopener noreferrer"
       >
-        <Glyph name="chat" />
+        <WhatsAppIcon />
         Cotizar por WhatsApp
       </a>
     </div>
