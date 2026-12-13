@@ -1,10 +1,9 @@
 // Contenido comercial de la landing pública. Los precios están en USD.
 
-// TODO(contacto): reemplazar por el WhatsApp e Instagram reales de NexTap
-// antes de publicar. El número va con código de país, sin "+" ni espacios.
+// Contacto público de NexTap. El número va con código de país, sin "+" ni espacios.
 export const CONTACT = {
-  whatsapp: "593000000000",
-  instagram: "nextap.ec",
+  whatsapp: "593987634216",
+  instagram: "nextapec",
 } as const;
 
 export function whatsappLink(message: string) {

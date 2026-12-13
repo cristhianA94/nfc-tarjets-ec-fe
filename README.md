@@ -28,7 +28,7 @@ La aplicación incluye clientes, tarjetas, activación presencial, redirecciones
 
 ## Landing pública
 
-La ruta `/` muestra la landing comercial de NexTap (qué es, cómo funciona, productos, planes y contacto). El panel sigue en `/admin`. Los textos, precios y planes están en `src/lib/landing.ts`; los estilos, en `src/app/landing.css` bajo la clase `.lp`. Antes de publicar, reemplaza el WhatsApp e Instagram de `CONTACT` en `src/lib/landing.ts`.
+La ruta `/` muestra la landing comercial de NexTap (qué es, cómo funciona, productos, planes y contacto). El panel sigue en `/admin`. Los textos, precios y planes están en `src/lib/landing.ts`; los estilos, en `src/app/landing.css` bajo la clase `.lp`. El WhatsApp e Instagram de contacto están en `CONTACT`, en el mismo archivo.
 
 ## Inicio local
 
