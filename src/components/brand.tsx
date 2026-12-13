@@ -1,5 +1,5 @@
 import Image from "next/image";
-export function Brand() {
+export function Brand({ sub = "GESTIÓN DE TARJETAS" }: { sub?: string }) {
   return (
     <span className="brand">
       <Image
@@ -14,7 +14,7 @@ export function Brand() {
         <span className="brand-wordmark">
           Nex<span>Tap</span>
         </span>
-        <span className="brand-sub">GESTIÓN DE TARJETAS</span>
+        <span className="brand-sub">{sub}</span>
       </span>
     </span>
   );
