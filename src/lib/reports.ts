@@ -12,7 +12,7 @@ export function activationQuery(
   let q = client
     .from("cards")
     .select(
-      "public_code,business_name,label,activated_at,status",
+      "public_code,business_name,label,activated_at,status,product_type,sale_price,unit_cost",
       includeCount ? { count: "exact" } : {},
     )
     .not("activated_at", "is", null);
