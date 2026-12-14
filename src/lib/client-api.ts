@@ -25,3 +25,9 @@ export function dateLabel(value: string | null) {
       }).format(new Date(value))
     : "Sin activar";
 }
+export function money(value: number | null | undefined) {
+  return new Intl.NumberFormat("es-EC", {
+    style: "currency",
+    currency: "USD",
+  }).format(value ?? 0);
+}

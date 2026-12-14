@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { statuses } from "./types";
+import { productTypes, statuses } from "./types";
 
 // Shared URL syntax validation; destinations are not restricted by domain.
 export function validDestinationUrl(value: string): boolean {
@@ -51,6 +51,18 @@ export const clientSchema = z
     notes: nullableText(2000),
   })
   .strict();
+const money = (name: string) =>
+  z
+    .number(`Introduce ${name} en dólares.`)
+    .finite()
+    .min(0, `${name} no puede ser negativo.`)
+    .max(100000, `${name} es demasiado alto.`)
+    .transform((v) => Math.round(v * 100) / 100);
+const sale = {
+  product_type: z.enum(productTypes, "Selecciona el producto vendido."),
+  sale_price: money("El precio cobrado"),
+  unit_cost: money("El costo"),
+};
 const fields = {
   client_id: z
     .uuid("Cliente inválido.")
@@ -60,11 +72,26 @@ const fields = {
   label: nullableText(80),
   notes: nullableText(2000),
 };
-export const createCardSchema = z.object(fields).strict();
+export const createCardSchema = z.object({ ...fields, ...sale }).strict();
+// Cards created before products existed may stay without one.
 export const updateCardSchema = z
-  .object({ ...fields, status: z.enum(statuses) })
+  .object({
+    ...fields,
+    product_type: sale.product_type.nullable().optional(),
+    sale_price: sale.sale_price.nullable().optional(),
+    unit_cost: sale.unit_cost.nullable().optional(),
+    status: z.enum(statuses),
+  })
   .strict()
   .superRefine((data, ctx) => {
+    if (
+      !data.product_type &&
+      (data.sale_price != null || data.unit_cost != null)
+    )
+      ctx.addIssue({
+        code: "custom",
+        message: "Selecciona el producto antes de indicar precio o costo.",
+      });
     if (data.status === "ACTIVE" && !data.client_id)
       ctx.addIssue({
         code: "custom",

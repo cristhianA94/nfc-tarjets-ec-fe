@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "@/components/private-link";
-import { api, dateLabel } from "@/lib/client-api";
-import type { Report } from "@/lib/types";
+import { api, dateLabel, money } from "@/lib/client-api";
+import { products, type Report, type SalesReport } from "@/lib/types";
 import { StatusBadge } from "./status-badge";
 import { Icon } from "./icon";
 export function Reports() {
@@ -10,6 +10,8 @@ export function Reports() {
   const [to, setTo] = useState("");
   const [filter, setFilter] = useState({ from: "", to: "", page: 1 });
   const [data, setData] = useState<Report | null>(null);
+  const [sales, setSales] = useState<SalesReport | null>(null);
+  const [salesError, setSalesError] = useState("");
   const [busy, setBusy] = useState(true);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
@@ -42,6 +44,33 @@ export function Reports() {
     void load();
     return () => ctrl.abort();
   }, [params, reload]);
+  const period = new URLSearchParams({
+    from: filter.from,
+    to: filter.to,
+  }).toString();
+  useEffect(() => {
+    const ctrl = new AbortController();
+    api<SalesReport>("/api/admin/reports/sales?" + period, {
+      signal: ctrl.signal,
+    })
+      .then((result) => {
+        setSales(result);
+        setSalesError("");
+      })
+      .catch((e) => {
+        if (!ctrl.signal.aborted) {
+          setSales(null);
+          setSalesError(
+            e instanceof Error
+              ? e.message
+              : "No se pudieron cargar las ventas.",
+          );
+        }
+      });
+    return () => ctrl.abort();
+  }, [period, reload]);
+  const profitClass = (v: number) =>
+    v < 0 ? "profit-negative" : "profit-positive";
   async function download() {
     setDownloading(true);
     setError("");
@@ -73,7 +102,9 @@ export function Reports() {
         <div>
           <span className="eyebrow">UNA VISTA DE TUS TARJETAS</span>
           <h1>Reportes</h1>
-          <p>Consulta el estado actual y las activaciones por periodo.</p>
+          <p>
+            Consulta tus ventas, tu ganancia y las activaciones por periodo.
+          </p>
         </div>
         <button
           className="secondary"
@@ -97,17 +128,7 @@ export function Reports() {
           </section>
         ))}
       </div>
-      <section className="panel">
-        <div className="section-heading">
-          <div>
-            <h2>Activaciones</h2>
-            <p className="muted small">
-              La fecha corresponde a la primera activación. Rango inclusivo en
-              UTC.
-            </p>
-          </div>
-          <span className="count">{busy ? "…" : (data?.activations ?? 0)}</span>
-        </div>
+      <section className="panel period-panel">
         <form
           className="filter-row date-filters"
           onSubmit={(e) => {
@@ -150,6 +171,105 @@ export function Reports() {
             Todo el periodo
           </button>
         </form>
+      </section>
+      <section className="panel sales-panel">
+        <div className="section-heading">
+          <div>
+            <h2>Ventas y ganancias</h2>
+            <p className="muted small">
+              Una venta cuenta en la fecha de su primera activación. Usa el
+              mismo rango de fechas que las activaciones.
+            </p>
+          </div>
+        </div>
+        {salesError ? (
+          <div className="notice error" role="alert">
+            {salesError}
+          </div>
+        ) : (
+          <>
+            <div className="sales-summary">
+              {(
+                [
+                  ["Unidades vendidas", sales ? String(sales.units) : null],
+                  ["Ingresos", sales ? money(sales.revenue) : null],
+                  ["Costos", sales ? money(sales.cost) : null],
+                  ["Ganancia", sales ? money(sales.profit) : null],
+                ] as const
+              ).map(([label, value]) => (
+                <section className="stat" key={label}>
+                  <span>{label}</span>
+                  <strong
+                    className={
+                      label === "Ganancia" && sales
+                        ? profitClass(sales.profit)
+                        : undefined
+                    }
+                  >
+                    {value ?? "…"}
+                  </strong>
+                </section>
+              ))}
+            </div>
+            {sales && sales.products.length > 0 && (
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Producto</th>
+                      <th>Unidades</th>
+                      <th>Ingresos</th>
+                      <th>Costos</th>
+                      <th>Ganancia</th>
+                      <th>Margen</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sales.products.map((p) => (
+                      <tr key={p.product_type}>
+                        <td>
+                          {products[p.product_type]?.label ?? p.product_type}
+                        </td>
+                        <td>{p.units}</td>
+                        <td>{money(p.revenue)}</td>
+                        <td>{money(p.cost)}</td>
+                        <td className={profitClass(p.profit)}>
+                          {money(p.profit)}
+                        </td>
+                        <td>
+                          {p.revenue > 0
+                            ? Math.round((p.profit / p.revenue) * 100) + " %"
+                            : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {sales &&
+              (sales.pending.units > 0 || sales.without_product > 0) && (
+                <p className="muted small" style={{ padding: "0 25px 20px" }}>
+                  {sales.pending.units > 0 &&
+                    `Pendientes de activar: ${sales.pending.units} (${money(sales.pending.revenue)} por cobrar, ${money(sales.pending.profit)} de ganancia). `}
+                  {sales.without_product > 0 &&
+                    `${sales.without_product} tarjetas no tienen producto registrado; edítalas para incluirlas.`}
+                </p>
+              )}
+          </>
+        )}
+      </section>
+      <section className="panel">
+        <div className="section-heading">
+          <div>
+            <h2>Activaciones</h2>
+            <p className="muted small">
+              La fecha corresponde a la primera activación. Rango inclusivo en
+              UTC.
+            </p>
+          </div>
+          <span className="count">{busy ? "…" : (data?.activations ?? 0)}</span>
+        </div>
         {error && (
           <div className="notice error" role="alert">
             {error}
@@ -237,7 +357,7 @@ export function Reports() {
       </section>
       <p className="helper-foot">
         Los totales muestran el estado actual de todas las tarjetas. El rango de
-        fechas se aplica a las activaciones y al CSV.
+        fechas se aplica a las ventas, las activaciones y el CSV.
       </p>
     </>
   );

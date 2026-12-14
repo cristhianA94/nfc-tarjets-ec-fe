@@ -45,11 +45,43 @@ describe("web destinations without a domain allowlist", () => {
 
 describe("card invariants", () => {
   it("accepts optional fields on creation, rejects caller-controlled codes or status", () => {
-    expect(createCardSchema.parse({})).toEqual({
+    expect(createCardSchema.safeParse({}).success).toBe(false);
+    expect(
+      createCardSchema.parse({
+        product_type: "TARJETA",
+        sale_price: 13,
+        unit_cost: 2.555,
+      }),
+    ).toEqual({
       client_id: null,
       label: null,
       notes: null,
+      product_type: "TARJETA",
+      sale_price: 13,
+      unit_cost: 2.56,
     });
+    expect(
+      createCardSchema.safeParse({
+        product_type: "OTRO",
+        sale_price: 13,
+        unit_cost: 2,
+      }).success,
+    ).toBe(false);
+    expect(
+      createCardSchema.safeParse({
+        product_type: "HABLADOR",
+        sale_price: -1,
+        unit_cost: 2,
+      }).success,
+    ).toBe(false);
+    expect(
+      updateCardSchema.safeParse({ status: "AVAILABLE", sale_price: 10 })
+        .success,
+    ).toBe(false);
+    expect(
+      updateCardSchema.safeParse({ status: "AVAILABLE", product_type: null })
+        .success,
+    ).toBe(true);
     expect(createCardSchema.safeParse({ public_code: "ABCDEF" }).success).toBe(
       false,
     );
