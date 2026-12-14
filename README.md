@@ -2,7 +2,7 @@
 
 Aplicación web en español para administrar negocios y sus tarjetas NFC con destinos web HTTP/HTTPS de cualquier dominio. Un cliente puede tener varias tarjetas, por ejemplo una en cada mesa de un restaurante. Todas comparten el enlace de destino del cliente; cada tarjeta conserva su código, identificación y estado propios.
 
-- Sitio del proyecto: [nfc-tarjets-ec.netlify.app](https://nfc-tarjets-ec.netlify.app/admin/login).
+- Sitio del proyecto: [nextap-ec.netlify.app](https://nextap-ec.netlify.app/admin/login).
 - Repositorio: [cristhianA94/nfc-tarjets-ec-fe](https://github.com/cristhianA94/nfc-tarjets-ec-fe).
 
 Este README describe el código actual del repositorio. La versión publicada y las migraciones aplicadas en Supabase se deben comprobar por separado.
@@ -126,7 +126,7 @@ El enlace puede quedar vacío durante la preparación, pero se necesita uno vál
 Cada tarjeta tiene una URL propia. Ejemplo ilustrativo:
 
 ```text
-https://nfc-tarjets-ec.netlify.app/r/K7P4X9
+https://nextap-ec.netlify.app/r/K7P4X9
 ```
 
 El código público es inmutable. La identificación de mesa es editable y no es única. El listado permite buscar por código, nombre del cliente o identificación y filtrar por estado.
@@ -215,7 +215,7 @@ Las tarjetas eliminadas dejan de contarse. No hay historial de eliminaciones, au
 1. Sube el código actualizado al repositorio GitHub conectado a Netlify, o usa tu flujo de despliegue con Netlify CLI.
 2. Usa la raíz de este repositorio como directorio base.
 3. Configura las tres variables para la compilación y las funciones de producción:
-   - `NEXT_PUBLIC_APP_URL=https://nfc-tarjets-ec.netlify.app`
+   - `NEXT_PUBLIC_APP_URL=https://nextap-ec.netlify.app`
    - `NEXT_PUBLIC_SUPABASE_URL`: URL del proyecto Supabase.
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: clave publicable del proyecto.
 4. Comprueba que la base tiene aplicadas las migraciones requeridas.
