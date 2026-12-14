@@ -24,7 +24,7 @@ Todo el código está en **un solo repositorio**. No se necesita el antiguo repo
 
 Las versiones exactas de las dependencias están en `package.json` y `package-lock.json`.
 
-La aplicación incluye clientes, tarjetas, activación presencial, redirecciones y reportes con CSV. Los QR se generan e imprimen manualmente con el enlace directo del negocio, fuera del software. No incluye escritura NFC desde el navegador, lectura del UID físico, cámara, cobros, suscripciones ni seguimiento de visitantes.
+La aplicación incluye clientes, tarjetas, activación presencial, redirecciones, registro del producto vendido y reportes de ventas y ganancias exportables a Excel. Los QR se generan e imprimen manualmente con el enlace directo del negocio, fuera del software. No incluye escritura NFC desde el navegador, lectura del UID físico, cámara, cobros, suscripciones ni seguimiento de visitantes.
 
 ## Landing pública
 
@@ -120,9 +120,10 @@ El enlace puede quedar vacío durante la preparación, pero se necesita uno vál
 1. Crea una tarjeta desde el cliente o desde **Tarjetas**.
 2. Selecciona el cliente, o déjala sin asignar mientras la preparas.
 3. Introduce una identificación opcional de hasta 80 caracteres: `Mesa 1`, `Mesa 2`, `Terraza`, `Caja`, etc.
-4. Guarda. El estado inicial es **Disponible** y la base genera un código aleatorio de 10 caracteres.
-5. Copia la URL permanente y programa el chip con NFC Tools.
-6. Para activarla, selecciona un cliente con enlace válido y pulsa **Guardar y activar**.
+4. Elige el **Producto vendido** (Tarjeta acrílica NFC + QR o Hablador NFC + QR). Se rellenan el precio base ($13 / $20) y el costo por unidad ($2.56 / $4.81); ambos se pueden cambiar, por ejemplo para paquetes o descuentos. El producto es obligatorio al crear; las tarjetas anteriores pueden recibirlo al editarlas. Los valores base están en `products`, en `src/lib/types.ts`.
+5. Guarda. El estado inicial es **Disponible** y la base genera un código aleatorio de 10 caracteres.
+6. Copia la URL permanente y programa el chip con NFC Tools.
+7. Para activarla, selecciona un cliente con enlace válido y pulsa **Guardar y activar**.
 
 Cada tarjeta tiene una URL propia. Ejemplo ilustrativo:
 
@@ -194,18 +195,28 @@ La redirección activa se realiza en el servidor, sin una página intermedia ni 
 
 La función pública devuelve únicamente estado y destino activo de un código exacto; no permite listar clientes ni consultar sus observaciones.
 
-## Reportes y CSV
+## Reportes, ventas y exportación a Excel
 
 `/admin/reportes` muestra:
 
 - Total de tarjetas y cantidades actuales por estado.
+- **Ventas y ganancias** del periodo: unidades, ingresos, costos y ganancia, con una tabla por producto y su margen. Las tarjetas con producto aún sin activar aparecen como pendientes, y se indica cuántas no tienen producto registrado.
 - Activaciones durante un rango de fechas inclusivo, calculado en UTC.
 - Listado paginado de 25 activaciones.
-- Exportación CSV del periodo completo.
+- Botón **Exportar Excel** del periodo completo.
 
-La fecha corresponde a la **primera activación**, no a cada reactivación. Los totales por estado son globales; el rango se aplica a las activaciones y a su exportación.
+La fecha corresponde a la **primera activación**, no a cada reactivación. Una venta cuenta en la fecha de su primera activación. Los totales por estado son globales; el rango se aplica a las ventas, a las activaciones y a la exportación.
 
-El CSV incluye código, cliente, identificación, fecha de activación UTC y estado. Se exporta con BOM UTF-8, comillas escapadas y protección de celdas que comienzan con prefijos de fórmulas. La consulta se pagina para no limitar el archivo a una sola respuesta de Supabase.
+Las ventas salen de la función SQL `get_sales_report` (script `agregar_productos_y_ventas.sql`) mediante `GET /api/admin/reports/sales`. Cada tarjeta guarda `product_type`, `sale_price` y `unit_cost`, así que cambiar los precios base no altera las ventas anteriores.
+
+El Excel (`reporte-nextap.xlsx`, `GET /api/admin/reports/xlsx`) tiene dos hojas:
+
+- **Ventas:** resumen por producto con total, pendientes de activar, tarjetas sin producto y el detalle de cada venta (precio cobrado, costo y ganancia).
+- **Activaciones:** código, cliente, identificación, producto, fecha de activación UTC y estado.
+
+Se genera en el servidor con un escritor mínimo propio (`src/lib/xlsx.ts`) sobre la librería `fflate`.
+
+La ruta `GET /api/admin/reports/csv` sigue disponible para obtener solo las activaciones. El CSV incluye código, cliente, identificación, fecha de activación UTC y estado. Se exporta con BOM UTF-8, comillas escapadas y protección de celdas que comienzan con prefijos de fórmulas. La consulta se pagina para no limitar el archivo a una sola respuesta de Supabase.
 
 Las tarjetas eliminadas dejan de contarse. No hay historial de eliminaciones, auditoría de cambios ni analítica de escaneos.
 
@@ -222,7 +233,7 @@ Las tarjetas eliminadas dejan de contarse. No hay historial de eliminaciones, au
 4. Comprueba que la base tiene aplicadas las migraciones requeridas.
 5. Despliega. Después de cambiar variables `NEXT_PUBLIC_*`, vuelve a compilar y desplegar.
 6. Establece el mismo origen en Site URL de Supabase Auth.
-7. Comprueba login, clientes, asignación de varias tarjetas, cambio del enlace compartido, suspensión individual, redirecciones y CSV.
+7. Comprueba login, clientes, asignación de varias tarjetas, cambio del enlace compartido, suspensión individual, redirecciones, venta registrada y exportación a Excel.
 
 Consulta los límites vigentes del plan en la [página de Netlify](https://www.netlify.com/pricing/).
 
@@ -253,7 +264,7 @@ Consulta [EFICIENCIA.md](docs/EFICIENCIA.md) para los cambios, límites de cach�
 
 Las pruebas Vitest usan clientes Supabase simulados para comprobar autenticación, autorización, clientes, tarjetas, redirecciones, validación, fechas y reportes.
 
-Las pruebas SQL ejecutan las migraciones reales en PostgreSQL embebido PGlite, recreando los roles y el contrato `auth.uid()`. Cubren RLS, permisos, unicidad, migración de tarjetas existentes, enlace compartido, suspensión independiente, eliminación, desvinculación y marcas de tiempo. No modifican Supabase alojado.
+Las pruebas SQL ejecutan los scripts en PostgreSQL embebido. `tests/sales-database.test.mjs` aplica `crear_tablas_app.sql` y `agregar_productos_y_ventas.sql` y comprueba ventas, costos, ganancias y permisos. Las pruebas SQL anteriores ejecutan las migraciones reales en PostgreSQL embebido PGlite, recreando los roles y el contrato `auth.uid()`. Cubren RLS, permisos, unicidad, migración de tarjetas existentes, enlace compartido, suspensión independiente, eliminación, desvinculación y marcas de tiempo. No modifican Supabase alojado.
 
 La última ejecución registrada durante la implementación aprobó **64 pruebas de aplicación y 13 SQL**, además de lint, TypeScript y build. Ese resultado no verifica por sí solo el despliegue actual, una sesión real de administrador ni etiquetas físicas.
 
@@ -305,4 +316,4 @@ Los documentos históricos de `docs/` pueden describir etapas anteriores. Para l
 | API de sesión   | `POST /api/admin/login`, `POST /api/admin/logout`                         |
 | API de clientes | `GET/POST /api/admin/clients`, `PATCH/DELETE /api/admin/clients/[id]`     |
 | API de tarjetas | `GET/POST /api/admin/cards`, `GET/PATCH/DELETE /api/admin/cards/[codigo]` |
-| API de reportes | `GET /api/admin/reports`, `GET /api/admin/reports/csv`                    |
+| API de reportes | `GET /api/admin/reports`, `/reports/sales`, `/reports/xlsx`, `/reports/csv` |
