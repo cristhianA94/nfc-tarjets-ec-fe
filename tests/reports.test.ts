@@ -48,7 +48,7 @@ describe("reports", () => {
     const c = { from: () => q } as unknown as SupabaseClient;
     activationQuery(c, { from: "2026-11-01", to: "2026-11-15" }, true);
     expect(q.select).toHaveBeenLastCalledWith(
-      "public_code,business_name,label,activated_at,status",
+      "public_code,business_name,label,activated_at,status,product_type,sale_price,unit_cost",
       { count: "exact" },
     );
     expect(q.gte).toHaveBeenCalledWith(
@@ -61,7 +61,7 @@ describe("reports", () => {
     );
     activationQuery(c, {});
     expect(q.select).toHaveBeenLastCalledWith(
-      "public_code,business_name,label,activated_at,status",
+      "public_code,business_name,label,activated_at,status,product_type,sale_price,unit_cost",
       {},
     );
   });

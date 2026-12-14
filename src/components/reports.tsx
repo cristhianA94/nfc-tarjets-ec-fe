@@ -75,7 +75,7 @@ export function Reports() {
     setDownloading(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/reports/csv?" + params, {
+      const response = await fetch("/api/admin/reports/xlsx?" + params, {
         cache: "no-store",
       });
       if (!response.ok) {
@@ -85,7 +85,7 @@ export function Reports() {
       const objectUrl = URL.createObjectURL(await response.blob());
       const link = document.createElement("a");
       link.href = objectUrl;
-      link.download = "activaciones-nfc.csv";
+      link.download = "reporte-nextap.xlsx";
       link.click();
       setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
     } catch (e) {
@@ -112,7 +112,7 @@ export function Reports() {
           onClick={download}
         >
           <Icon name="download" size={18} />
-          {downloading ? "Exportando…" : "Exportar CSV"}
+          {downloading ? "Exportando…" : "Exportar Excel"}
         </button>
       </div>
       <div className="stats-grid">
@@ -357,7 +357,7 @@ export function Reports() {
       </section>
       <p className="helper-foot">
         Los totales muestran el estado actual de todas las tarjetas. El rango de
-        fechas se aplica a las ventas, las activaciones y el CSV.
+        fechas se aplica a las ventas, las activaciones y el Excel.
       </p>
     </>
   );
