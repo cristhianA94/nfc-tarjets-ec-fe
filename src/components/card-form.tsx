@@ -2,8 +2,14 @@
 import Link from "@/components/private-link";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { api, dateLabel } from "@/lib/client-api";
-import { type Card, type CardStatus, statusLabels } from "@/lib/types";
+import { api, dateLabel, money } from "@/lib/client-api";
+import {
+  type Card,
+  type CardStatus,
+  type ProductType,
+  products,
+  statusLabels,
+} from "@/lib/types";
 import { ClientPicker } from "./client-picker";
 import { CopyUrl } from "./copy-url";
 import { StatusBadge } from "./status-badge";
@@ -23,6 +29,29 @@ export function CardForm({
     initial?.client_id ?? initialClientId ?? "",
   );
   const [label, setLabel] = useState(initial?.label ?? "");
+  const [product, setProduct] = useState<ProductType | "">(
+    initial ? (initial.product_type ?? "") : "TARJETA",
+  );
+  const [price, setPrice] = useState(
+    initial
+      ? (initial.sale_price?.toString() ?? "")
+      : String(products.TARJETA.price),
+  );
+  const [cost, setCost] = useState(
+    initial
+      ? (initial.unit_cost?.toString() ?? "")
+      : String(products.TARJETA.cost),
+  );
+  const profit =
+    product && price !== "" && cost !== ""
+      ? Number(price) - Number(cost)
+      : null;
+  function chooseProduct(value: ProductType | "") {
+    setProduct(value);
+    // Pre-fill base price and cost; both stay editable for packs and discounts.
+    setPrice(value ? String(products[value].price) : "");
+    setCost(value ? String(products[value].cost) : "");
+  }
   const [notes, setNotes] = useState(initial?.notes ?? "");
   const [status, setStatus] = useState<CardStatus>(
     initial?.status ?? "AVAILABLE",
@@ -40,7 +69,14 @@ export function CardForm({
     const intent = (event.nativeEvent as SubmitEvent)
       .submitter as HTMLButtonElement | null;
     const nextStatus = intent?.value === "activate" ? "ACTIVE" : status;
-    const fields = { client_id: clientId || null, label, notes };
+    const fields = {
+      client_id: clientId || null,
+      label,
+      notes,
+      product_type: product || null,
+      sale_price: product && price !== "" ? Number(price) : null,
+      unit_cost: product && cost !== "" ? Number(cost) : null,
+    };
     try {
       const result = await api<{ card: Card }>(
         card ? "/api/admin/cards/" + card.public_code : "/api/admin/cards",
@@ -128,6 +164,60 @@ export function CardForm({
                 placeholder="Ej. Mesa 1"
               />
             </label>
+            <fieldset className="sale-fields">
+              <label>
+                Producto vendido
+                <select
+                  value={product}
+                  required={!card}
+                  onChange={(e) =>
+                    chooseProduct(e.target.value as ProductType | "")
+                  }
+                >
+                  {card && <option value="">Sin producto registrado</option>}
+                  {Object.entries(products).map(([key, p]) => (
+                    <option key={key} value={key}>
+                      {p.label} · {money(p.price)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {product && (
+                <div className="sale-row">
+                  <label>
+                    Precio cobrado (USD)
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      max={100000}
+                      step="0.01"
+                      required
+                      value={price}
+                      onChange={(e) => setPrice(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    Costo (USD)
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      max={100000}
+                      step="0.01"
+                      required
+                      value={cost}
+                      onChange={(e) => setCost(e.target.value)}
+                    />
+                  </label>
+                </div>
+              )}
+              <span className="field-help">
+                {profit !== null
+                  ? `Ganancia de esta unidad: ${money(profit)}. Si es parte de un paquete, escribe el precio por unidad que cobraste.`
+                  : "Elige el producto para registrar la venta en los reportes."}
+              </span>
+            </fieldset>
             {card && (
               <label>
                 Estado

@@ -46,17 +46,23 @@ beforeEach(() => {
   m.from.mockReturnValue(chain);
   m.requireAdmin.mockResolvedValue({ client: { from: m.from } });
 });
+const sale = { product_type: "HABLADOR", sale_price: 20, unit_cost: 4.81 };
 describe("administrative card handlers", () => {
+  it("requires the product sold when creating a card", async () => {
+    expect((await create(request("POST", {}))).status).toBe(400);
+    expect(m.insert).not.toHaveBeenCalled();
+  });
   it("creates available cards, leaving code generation to the database", async () => {
     m.single.mockResolvedValue({
       data: { public_code: code, status: "AVAILABLE" },
     });
-    const res = await create(request("POST", { notes: "Nueva" }));
+    const res = await create(request("POST", { notes: "Nueva", ...sale }));
     expect(res.status).toBe(201);
     expect(m.insert).toHaveBeenCalledWith({
       client_id: null,
       label: null,
       notes: "Nueva",
+      ...sale,
       status: "AVAILABLE",
     });
     expect((await res.json()).card.public_code).toBe(code);
@@ -65,7 +71,7 @@ describe("administrative card handlers", () => {
     m.single
       .mockResolvedValueOnce({ error: { code: "23505" } })
       .mockResolvedValueOnce({ data: { public_code: code } });
-    expect((await create(request("POST", {}))).status).toBe(201);
+    expect((await create(request("POST", sale))).status).toBe(201);
     expect(m.insert).toHaveBeenCalledTimes(2);
   });
   it("edits and activates without updating the permanent public code", async () => {

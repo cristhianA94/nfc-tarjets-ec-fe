@@ -69,9 +69,10 @@ Abre [el acceso local](http://localhost:3000/admin/login). Si cambias las variab
 1. Crea un proyecto en Supabase.
 2. En Authentication desactiva el registro público de usuarios y el inicio de sesión anónimo. El panel no tiene formulario de registro.
 3. En SQL Editor ejecuta una vez [crear_tablas_app.sql](supabase/scripts/crear_tablas_app.sql). Este archivo crea toda la estructura actual: clientes, tarjetas, administradores, RLS, índices, triggers y destinos HTTP/HTTPS de cualquier dominio. Úsalo sobre una base sin objetos de la aplicación. No ejecutes también las tres migraciones sobre esa misma base. Las migraciones originales se conservan para actualizaciones y pruebas; el script unificado no cambia el historial de Supabase CLI.
-4. Crea el primer administrador como se explica más abajo.
-5. En Authentication > URL Configuration configura Site URL con el origen que usarás para la aplicación.
-6. Copia Project URL y la clave publicable a las variables de entorno.
+4. Ejecuta también [agregar_productos_y_ventas.sql](supabase/scripts/agregar_productos_y_ventas.sql) para registrar el producto vendido, el precio cobrado y el costo de cada tarjeta, y ver ventas y ganancias en Reportes. En una base existente basta con ejecutar este archivo una vez.
+5. Crea el primer administrador como se explica más abajo.
+6. En Authentication > URL Configuration configura Site URL con el origen que usarás para la aplicación.
+7. Copia Project URL y la clave publicable a las variables de entorno.
 
 La configuración de `supabase/config.toml` corresponde al entorno local; no cambia automáticamente los ajustes de un proyecto alojado.
 
